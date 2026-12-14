@@ -178,7 +178,7 @@ Phase 4     Flutter mobile app
 
 ## Architecture decisions
 
-Non-obvious choices are recorded in [`docs/adr/`](docs/adr/). Open decisions (locking strategy, balance caching, etc.) are listed there until the team resolves them.
+Non-obvious choices are recorded in [`docs/adr/`](docs/adr/). Open decisions (default limits, TTLs, etc.) are listed there until the team resolves them.
 
 ---
 

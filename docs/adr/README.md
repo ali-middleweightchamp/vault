@@ -33,8 +33,8 @@ What becomes easier or harder?
 
 1. ~~Sync vs async SQLAlchemy~~ → [0001](0001-sync-sqlalchemy.md): sync
 2. ~~ARQ vs Celery for background tasks~~ → [0002](0002-celery.md): Celery
-3. Transaction isolation level and locking strategy for transfers
-4. Balance cache column vs sum-of-entries
+3. ~~Transaction isolation level and locking strategy for transfers~~ → [0006](0006-locking.md)
+4. ~~Balance cache column vs sum-of-entries~~ → [0004](0004-no-balance-column.md): sum of entries
 5. Default values for `fee_rules` and `limit_rules`
 6. TTL for `idempotency_keys` and token lifetimes
 7. `adjustments` account: separate ledger account or via `suspense`
