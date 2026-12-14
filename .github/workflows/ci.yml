@@ -1,95 +1,126 @@
+# Название конвейера, которое отображается во вкладке Actions на GitHub
 name: CI
 
+# =====================================================================
+# 1. ТРИГГЕРЫ (Когда запускать конвейер)
+# =====================================================================
 on:
   push:
-    branches: [main]
+    branches: [main]        # При каждом прямом пуше в ветку main
   pull_request:
-    branches: [main]
+    branches: [main]        # При создании или обновлении Pull Request в main
 
+# =====================================================================
+# 2. JOBS (Независимые параллельные задачи)
+# =====================================================================
 jobs:
+  # --- ЗАДАЧА 1: ПРОВЕРКА БЭКЕНДА ---
   backend:
     name: Backend
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest  # Запускаем на свежей виртуальной машине Ubuntu
+
+    # Настройка по умолчанию: все команды `run:` будут выполняться внутри папки backend/
     defaults:
       run:
         working-directory: backend
 
+    # Фоновые Docker-контейнеры, которые поднимаются рядом с тестами:
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:16-alpine       # Лёгкий официальный образ PostgreSQL 16
         env:
-          POSTGRES_USER: vault
-          POSTGRES_PASSWORD: vault
-          POSTGRES_DB: vault_test
+          POSTGRES_USER: vault          # Логин от тестовой БД
+          POSTGRES_PASSWORD: vault      # Пароль от тестовой БД
+          POSTGRES_DB: vault_test       # Имя создаваемой базы данных
         ports:
-          - 5432:5432
+          - 5432:5432                   # Пробрасываем порт БД на localhost виртуальной машины
+        # Проверка готовности (Healthcheck): ждём, пока Postgres реально запустится,
+        # прежде чем начинать шаги (steps) и пускать туда тесты:
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
+    # Пошаговый сценарий внутри задачи backend:
     steps:
+      # Шаг 1: скачиваем код твоего репозитория на виртуальную машину
       - uses: actions/checkout@v4
 
+      # Шаг 2: устанавливаем Python 3.12
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # Шаг 3: ставим проект в editable-режиме со всеми dev-зависимостями из pyproject.toml
       - name: Install dependencies
         run: pip install -e ".[dev]"
 
+      # Шаг 4: проверяем код линтером Ruff на ошибки и неиспользуемые импорты
       - name: Lint (ruff)
         run: ruff check .
 
+      # Шаг 5: проверяем, что весь код отформатирован по единому стилю (без перезаписи файлов)
       - name: Format check (ruff)
         run: ruff format --check .
 
+      # Шаг 6: проверяем аннотации типов через Mypy.
+      # Переменные env нужны здесь потому, что при импорте app/ срабатывает Pydantic Settings,
+      # который требует наличия обязательных переменных окружения при старте!
       - name: Type check (mypy)
         run: mypy app/
         env:
-          DATABASE_URL: postgresql://vault:vault@localhost:5432/vault_test
+          DATABASE_URL: postgresql+psycopg2://vault:vault@localhost:5432/vault_test
           REDIS_URL: redis://localhost:6379/0
           SECRET_KEY: test-secret
           PROVIDER_SIM_URL: http://localhost:8001
           PROVIDER_SIM_SECRET: test-sim-secret
 
+      # Шаг 7: проверяем архитектурные границы между модулями (чтобы никто не лез в чужой repository)
       - name: Module boundary check (import-linter)
         run: lint-imports
         env:
-          DATABASE_URL: postgresql://vault:vault@localhost:5432/vault_test
+          DATABASE_URL: postgresql+psycopg2://vault:vault@localhost:5432/vault_test
           REDIS_URL: redis://localhost:6379/0
           SECRET_KEY: test-secret
           PROVIDER_SIM_URL: http://localhost:8001
           PROVIDER_SIM_SECRET: test-sim-secret
 
+      # Шаг 8: запускаем автотесты на поднятом выше PostgreSQL
       - name: Tests (pytest)
         run: pytest
         env:
-          DATABASE_URL: postgresql://vault:vault@localhost:5432/vault_test
+          DATABASE_URL: postgresql+psycopg2://vault:vault@localhost:5432/vault_test
           REDIS_URL: redis://localhost:6379/0
           SECRET_KEY: test-secret
           PROVIDER_SIM_URL: http://localhost:8001
           PROVIDER_SIM_SECRET: test-sim-secret
 
+  # --- ЗАДАЧА 2: ПРОВЕРКА ФРОНТЕНДА (запускается параллельно с backend!) ---
   frontend:
     name: Frontend
     runs-on: ubuntu-latest
+
+    # Все команды run: выполняются внутри папки frontend/
     defaults:
       run:
         working-directory: frontend
 
     steps:
+      # Шаг 1: скачиваем код репозитория
       - uses: actions/checkout@v4
 
+      # Шаг 2: ставим Node.js 20 и кэшируем npm-зависимости по хэшу package-lock.json
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
 
+      # Шаг 3: чистая установка пакетов строго по package-lock.json (быстрее и надёжнее npm install)
       - name: Install dependencies
         run: npm ci
 
+      # Шаг 4: проверка типов TypeScript без генерации итоговых JS-файлов
       - name: Type check
         run: npx tsc --noEmit

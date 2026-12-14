@@ -2,6 +2,7 @@ import os
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config, pool
+
 from alembic import context
 
 config = context.config
@@ -14,15 +15,15 @@ database_url = os.environ.get("DATABASE_URL")
 if database_url:
     config.set_main_option("sqlalchemy.url", database_url)
 
-from app.database import Base  # noqa: E402
+import app.modules.admin.models  # noqa: F401, E402
+import app.modules.fees_limits.models  # noqa: F401, E402
+import app.modules.funding.models  # noqa: F401, E402
+import app.modules.history.models  # noqa: F401, E402
 import app.modules.identity.models  # noqa: F401, E402
-import app.modules.wallets.models  # noqa: F401, E402
 import app.modules.ledger.models  # noqa: F401, E402
 import app.modules.transfers.models  # noqa: F401, E402
-import app.modules.funding.models  # noqa: F401, E402
-import app.modules.fees_limits.models  # noqa: F401, E402
-import app.modules.history.models  # noqa: F401, E402
-import app.modules.admin.models  # noqa: F401, E402
+import app.modules.wallets.models  # noqa: F401, E402
+from app.database import Base  # noqa: E402
 
 target_metadata = Base.metadata
 

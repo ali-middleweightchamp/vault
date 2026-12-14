@@ -31,8 +31,8 @@ What becomes easier or harder?
 
 ## Open decisions (need ADR before implementation)
 
-1. Sync vs async SQLAlchemy
-2. ARQ vs Celery for background tasks
+1. ~~Sync vs async SQLAlchemy~~ → [0001](0001-sync-sqlalchemy.md): sync
+2. ~~ARQ vs Celery for background tasks~~ → [0002](0002-celery.md): Celery
 3. Transaction isolation level and locking strategy for transfers
 4. Balance cache column vs sum-of-entries
 5. Default values for `fee_rules` and `limit_rules`
