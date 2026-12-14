@@ -48,6 +48,35 @@ Events (notifications, fraud signals) are written in the same DB transaction as 
 
 ---
 
+## Architecture at a glance
+
+> Target design. At Stage 0 the modules are still empty.
+
+```
+Browser ──► web (React) ──► api (FastAPI) ◄──► provider-sim (fake bank)
+                               │
+                        ┌──────┴──────┐
+                        ▼             ▼
+                   db (Postgres)    redis ──► worker (background jobs)
+```
+
+Who asks whom inside `api`:
+
+```
+identity  ──► wallets
+transfers ──► wallets, fees_limits, ledger
+funding   ──► wallets, ledger
+wallets   ──► ledger
+```
+
+Only `ledger` records money movements. Inside a module: `router` → `service` → `repository` → database.
+
+A transfer: `transfers` finds both wallets, checks fees and limits, asks `ledger` to write the entries, then saves the transfer record.
+
+More detail (in Russian): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+---
+
 ## Tech stack
 
 | Layer | Technology |
@@ -57,7 +86,7 @@ Events (notifications, fraud signals) are written in the same DB transaction as 
 | Database | PostgreSQL 16 |
 | Cache / Queues | Redis 7 |
 | Auth | JWT (access + refresh), Argon2 PIN hashes |
-| Background jobs | ARQ or Celery (ADR pending) |
+| Background jobs | Celery (planned for Stage 2) |
 | Frontend | React 18, Vite, TypeScript |
 | State / Data | Zustand, TanStack Query |
 | UI | Tailwind CSS, shadcn/ui, Recharts |
@@ -149,7 +178,7 @@ Phase 4     Flutter mobile app
 
 ## Architecture decisions
 
-Non-obvious choices are recorded in [`docs/adr/`](docs/adr/). Open decisions (sync vs async SQLAlchemy, ARQ vs Celery, locking strategy, etc.) live there as proposals until the team resolves them.
+Non-obvious choices are recorded in [`docs/adr/`](docs/adr/). Open decisions (locking strategy, balance caching, etc.) are listed there until the team resolves them.
 
 ---
 
