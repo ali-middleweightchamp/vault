@@ -30,16 +30,16 @@
 Фундамент. Всё остальное зависит от него.
 
 **Что делаем:**
-- [ ] Таблицы БД: `ledger_accounts`, `ledger_transactions`, `ledger_entries`
-- [ ] Миграция Alembic: таблицы ledger
-- [ ] `ledger.service.create_transaction(entries)` — атомарная, проверяет нулевую сумму
-- [ ] Расчёт баланса: `SELECT SUM(amount) FROM ledger_entries WHERE account_id = ?`
+- [x] Таблицы БД: `ledger_accounts`, `ledger_transactions`, `ledger_entries`
+- [x] Миграция Alembic: таблицы ledger
+- [x] `ledger.service.create_transaction(entries)` — атомарная, проверяет нулевую сумму
+- [x] Расчёт баланса: `SELECT SUM(amount) FROM ledger_entries WHERE account_id = ?`
 - [ ] Сторно: создаёт зеркальные проводки с `reversal_of`
 - [ ] **Property-based тесты (Hypothesis):**
   - Сумма проводок любой транзакции = 0
   - Баланс счёта = сумма его проводок
   - Баланс пользовательского счёта никогда не уходит в минус
-- [ ] Интеграционные тесты на реальном PostgreSQL (Testcontainers)
+- [x] Интеграционные тесты на реальном PostgreSQL (Testcontainers)
 
 ### 1б — Identity (регистрация и вход)
 **Что делаем:**
@@ -239,8 +239,8 @@
 |---|---|---|
 | 1 | Синхронный или асинхронный SQLAlchemy | решено: sync ([ADR 0001](adr/0001-sync-sqlalchemy.md)) |
 | 2 | ARQ или Celery для фоновых задач | решено: Celery ([ADR 0002](adr/0002-celery.md)) |
-| 3 | Уровень изоляции транзакций и стратегия блокировок | открыт |
-| 4 | Кэш-колонка баланса или сумма проводок | открыт |
+| 3 | Уровень изоляции транзакций и стратегия блокировок | решено ([ADR 0006](adr/0006-locking.md)) |
+| 4 | Кэш-колонка баланса или сумма проводок | решено: сумма проводок ([ADR 0004](adr/0004-no-balance-column.md)) |
 | 5 | Дефолтные значения `fee_rules` и `limit_rules` | открыт |
 | 6 | TTL для `idempotency_keys` и токенов | открыт |
 | 7 | Счёт `adjustments`: отдельный или через `suspense` | открыт |
